@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureBlog – Login</title>
+  <meta name="description" content="Login to SecureBlog – a secure, modern tech blog platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="auth-page">
+
+  <div class="auth-bg">
+    <div class="auth-bg-glow"></div>
+    <div class="auth-bg-glow secondary"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-card" id="login-card">
+      <!-- Branding -->
+      <div class="auth-brand">
+        <div class="auth-logo">🔒</div>
+        <h1 class="auth-title">SecureBlog</h1>
+        <p class="auth-subtitle">Sign in to your account</p>
+      </div>
+
+      <!-- Step 1: Credentials -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="email" class="form-label">Email address</label>
+          <input type="email" id="email" name="email" class="form-input"
+                 placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" name="password" class="form-input"
+                   placeholder="••••••••" autocomplete="current-password" required />
+            <button type="button" class="toggle-password" id="toggle-password-btn" aria-label="Toggle password visibility">
+              <span class="eye-icon">👁</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <!-- Step 2: TOTP (hidden initially) -->
+      <form id="totp-form" class="auth-form hidden" novalidate>
+        <div class="totp-header">
+          <div class="totp-icon">📱</div>
+          <h2 class="totp-title">Two-Factor Authentication</h2>
+          <p class="totp-desc">Enter the 6-digit code from your authenticator app.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="totp-code" class="form-label">Authenticator Code</label>
+          <input type="text" id="totp-code" name="totpToken" class="form-input totp-input"
+                 placeholder="000000" maxlength="6" inputmode="numeric" pattern="\d{6}" required />
+        </div>
+
+        <div id="totp-error" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" id="totp-submit-btn" class="btn btn-primary btn-full">
+          <span class="btn-text">Verify &amp; Login</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" id="totp-back-btn" class="btn btn-ghost btn-full mt-sm">← Back to Login</button>
+      </form>
+
+      <!-- Footer link -->
+      <p class="auth-footer" id="auth-switch">
+        Don't have an account?
+        <a href="/html/register.html" id="goto-register" class="auth-link">Create account</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

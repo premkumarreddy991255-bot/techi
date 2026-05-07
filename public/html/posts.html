@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureBlog – All Posts</title>
+  <meta name="description" content="Browse all tech posts on SecureBlog." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app-page">
+
+  <nav class="navbar" id="main-navbar">
+    <div class="nav-inner">
+      <a href="/html/index.html" class="nav-brand">🔒 SecureBlog</a>
+      <div class="nav-links">
+        <a href="/html/index.html" class="nav-link" id="nav-home">Home</a>
+        <a href="/html/posts.html" class="nav-link active" id="nav-posts">All Posts</a>
+        <a href="/html/my_posts.html" class="nav-link" id="nav-my-posts">My Posts</a>
+      </div>
+      <div class="nav-actions">
+        <span class="nav-username" id="nav-username"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content" id="main-content">
+    <div class="page-header" id="posts-page-header">
+      <h1 class="page-title">All Posts</h1>
+      <p class="page-desc">Discover articles from our community.</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar-container" id="search-container">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" class="search-input"
+               placeholder="Search posts by title or content..."
+               aria-label="Search posts" maxlength="100" />
+        <button id="search-clear-btn" class="search-clear hidden" aria-label="Clear search">✕</button>
+      </div>
+    </div>
+
+    <!-- Post List -->
+    <div id="posts-container" class="posts-list">
+      <div class="loading-state" id="posts-loading">
+        <div class="spinner"></div>
+        <p>Loading posts...</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination-container" class="pagination hidden"></div>
+  </main>
+
+  <footer class="footer" id="main-footer">
+    <p class="footer-text">© 2026 SecureBlog · Built with security in mind</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/blog.js"></script>
+  <script src="/js/posts.js"></script>
+</body>
+</html>

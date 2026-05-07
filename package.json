@@ -1,0 +1,19 @@
+{
+  "name": "tech-blog-secure",
+  "version": "1.0.0",
+  "description": "Secure Tech Blog – CMP-7038B Assignment 002",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "test": "jest --runInBand --forceExit",
+    "setup-db": "node setup-db.js"
+  },
+  "keywords": ["security", "blog", "express", "owasp"],
+  "author": "Group",
+  "license": "ISC",
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/tests/**/*.test.js"]
+  }
+}

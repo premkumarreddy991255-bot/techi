@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureBlog – Home</title>
+  <meta name="description" content="Browse the latest tech posts on SecureBlog." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app-page">
+
+  <!-- Navbar -->
+  <nav class="navbar" id="main-navbar">
+    <div class="nav-inner">
+      <a href="/html/index.html" class="nav-brand" id="nav-brand-link">🔒 SecureBlog</a>
+      <div class="nav-links">
+        <a href="/html/index.html" class="nav-link active" id="nav-home">Home</a>
+        <a href="/html/posts.html" class="nav-link" id="nav-posts">All Posts</a>
+        <a href="/html/my_posts.html" class="nav-link" id="nav-my-posts">My Posts</a>
+      </div>
+      <div class="nav-actions">
+        <span class="nav-username" id="nav-username"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="hero-section">
+    <div class="hero-inner">
+      <div class="hero-badge">✨ Secure &amp; Modern</div>
+      <h1 class="hero-title">Welcome to <span class="gradient-text">SecureBlog</span></h1>
+      <p class="hero-desc">A tech blog built with security at its core. Explore articles, share your knowledge, and connect with the community.</p>
+      <div class="hero-actions">
+        <a href="/html/posts.html" class="btn btn-primary" id="hero-browse-btn">Browse Posts</a>
+        <a href="/html/my_posts.html" class="btn btn-outline" id="hero-write-btn">Write a Post</a>
+      </div>
+    </div>
+    <div class="hero-glow"></div>
+  </header>
+
+  <!-- Recent Posts Section -->
+  <main class="main-content" id="main-content">
+    <section class="section" id="recent-posts-section">
+      <div class="section-header">
+        <h2 class="section-title">Recent Posts</h2>
+        <a href="/html/posts.html" class="section-link" id="view-all-link">View all →</a>
+      </div>
+
+      <div class="posts-grid" id="home-posts-grid">
+        <!-- Posts injected by JS -->
+        <div class="loading-state" id="home-loading">
+          <div class="spinner"></div>
+          <p>Loading posts...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="main-footer">
+    <p class="footer-text">© 2026 SecureBlog · Built with security in mind · CMP-7038B</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/blog.js"></script>
+  <script src="/js/index.js"></script>
+</body>
+</html>

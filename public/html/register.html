@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureBlog – Create Account</title>
+  <meta name="description" content="Create your SecureBlog account with two-factor authentication." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="auth-page">
+
+  <div class="auth-bg">
+    <div class="auth-bg-glow"></div>
+    <div class="auth-bg-glow secondary"></div>
+  </div>
+
+  <div class="auth-container">
+    <!-- Step 1: Registration form -->
+    <div class="auth-card" id="register-step-1">
+      <div class="auth-brand">
+        <div class="auth-logo">🔒</div>
+        <h1 class="auth-title">SecureBlog</h1>
+        <p class="auth-subtitle">Create your account</p>
+      </div>
+
+      <form id="register-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="reg-email" class="form-label">Email address</label>
+          <input type="email" id="reg-email" name="email" class="form-input"
+                 placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-username" class="form-label">Username</label>
+          <input type="text" id="reg-username" name="username" class="form-input"
+                 placeholder="your_username" autocomplete="username"
+                 minlength="3" maxlength="30" required />
+          <span class="form-hint">3-30 characters, letters, numbers and underscores only.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="reg-password" name="password" class="form-input"
+                   placeholder="••••••••" autocomplete="new-password" required />
+            <button type="button" class="toggle-password" id="toggle-reg-password-btn" aria-label="Toggle password">
+              <span class="eye-icon">👁</span>
+            </button>
+          </div>
+          <div class="password-strength" id="password-strength" aria-live="polite"></div>
+          <span class="form-hint">Min 8 chars with upper, lower, digit &amp; special character.</span>
+        </div>
+
+        <div id="register-error" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" id="register-submit-btn" class="btn btn-primary btn-full">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account?
+        <a href="/html/login.html" class="auth-link">Sign in</a>
+      </p>
+    </div>
+
+    <!-- Step 2: QR Code for 2FA setup -->
+    <div class="auth-card hidden" id="register-step-2">
+      <div class="auth-brand">
+        <div class="auth-logo">📱</div>
+        <h2 class="auth-title">Set Up Two-Factor Auth</h2>
+        <p class="auth-subtitle">Scan this QR code with Google Authenticator or Authy.</p>
+      </div>
+
+      <div class="qr-container">
+        <img id="qr-code-img" src="" alt="2FA QR Code" class="qr-image" />
+      </div>
+
+      <div class="totp-manual">
+        <p class="totp-manual-label">Can't scan? Enter this key manually:</p>
+        <code id="totp-secret-display" class="totp-secret"></code>
+      </div>
+
+      <p class="totp-info">After scanning, enter the 6-digit code below to confirm setup.</p>
+
+      <form id="confirm-totp-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="confirm-totp" class="form-label">Authenticator Code</label>
+          <input type="text" id="confirm-totp" class="form-input totp-input"
+                 placeholder="000000" maxlength="6" inputmode="numeric" pattern="\d{6}" required />
+        </div>
+
+        <div id="confirm-totp-error" class="form-error" role="alert" aria-live="polite"></div>
+
+        <button type="submit" id="confirm-totp-btn" class="btn btn-primary btn-full">
+          <span class="btn-text">Confirm &amp; Continue</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

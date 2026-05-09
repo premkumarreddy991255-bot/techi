@@ -4,6 +4,7 @@
  * Includes:
  * - Navbar setup (auth guard + logout)
  * - Post card rendering (XSS-safe, uses textContent exclusively)
+ * - Post reader panel (slide-in, shows full content + comments)
  * - Shared UI helpers
  */
 
@@ -52,7 +53,7 @@ async function initNavbar(requireLogin = true) {
 
 /**
  * Creates a post card element using only safe DOM methods.
- * No innerHTML with user-provided data is ever used.
+ * Clicking the card (but not the action buttons) opens the reader panel.
  * @param {object} post
  * @param {boolean} [showActions=false] - Show edit/delete buttons.
  * @returns {HTMLElement}
@@ -62,7 +63,7 @@ function createPostCard(post, showActions = false) {
   card.className = 'post-card';
   card.setAttribute('data-post-id', post.id);
 
-  // Header
+  // ── Header ──
   const header = document.createElement('div');
   header.className = 'post-card-header';
 
@@ -83,23 +84,34 @@ function createPostCard(post, showActions = false) {
 
   meta.appendChild(author);
   meta.appendChild(date);
-
   header.appendChild(title);
   header.appendChild(meta);
 
-  // Content preview
+  // ── Content preview ──
   const contentEl = document.createElement('p');
   contentEl.className = 'post-card-content';
-  // Show first 200 characters of content, all via textContent (XSS-safe)
   const preview = post.content.length > 200
     ? post.content.slice(0, 200) + '…'
     : post.content;
-  contentEl.textContent = preview;
+  contentEl.textContent = preview; // XSS-safe
+
+  // ── "Read more" link ──
+  const readMore = document.createElement('span');
+  readMore.className = 'post-read-more';
+  readMore.textContent = 'Read more →';
 
   card.appendChild(header);
   card.appendChild(contentEl);
+  card.appendChild(readMore);
 
-  // Edit/Delete actions (only on My Posts page)
+  // ── Click handler: open reader (but not for action buttons) ──
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('[data-action]')) return; // don't open on Edit/Delete
+    openPostReader(post.id);
+  });
+  card.style.cursor = 'pointer';
+
+  // ── Edit/Delete actions (My Posts page only) ──
   if (showActions) {
     const actions = document.createElement('div');
     actions.className = 'post-card-actions';
@@ -125,11 +137,259 @@ function createPostCard(post, showActions = false) {
 }
 
 // ─────────────────────────────────────────────
+// Post Reader Panel
+// ─────────────────────────────────────────────
+
+/**
+ * Opens the slide-in reader panel and loads a full post + comments.
+ * All content rendered via textContent only (XSS-safe).
+ * @param {number} postId
+ */
+async function openPostReader(postId) {
+  const overlay = document.getElementById('reader-overlay');
+  const content = document.getElementById('reader-content');
+  const closeBtn = document.getElementById('reader-close-btn');
+
+  if (!overlay || !content) return;
+
+  // Show panel with loading state
+  content.innerHTML = '';
+  const spinner = document.createElement('div');
+  spinner.className = 'loading-state';
+  spinner.innerHTML = '<div class="spinner"></div><p>Loading post…</p>';
+  content.appendChild(spinner);
+
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  // Close handlers
+  const close = () => {
+    overlay.classList.add('hidden');
+    document.body.style.overflow = '';
+    closeBtn.removeEventListener('click', close);
+    overlay.removeEventListener('click', onOverlayClick);
+    document.removeEventListener('keydown', onEsc);
+  };
+  const onOverlayClick = (e) => { if (e.target === overlay) close(); };
+  const onEsc = (e) => { if (e.key === 'Escape') close(); };
+
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', onOverlayClick);
+  document.addEventListener('keydown', onEsc);
+
+  // Fetch post data
+  try {
+    const res = await API.getPostById(postId);
+    if (!res || !res.ok) {
+      content.innerHTML = '';
+      renderErrorState(content, 'Could not load this post.');
+      return;
+    }
+
+    const { post } = await res.json();
+    content.innerHTML = '';
+    renderReaderContent(content, post);
+  } catch {
+    content.innerHTML = '';
+    renderErrorState(content, 'Failed to connect to the server.');
+  }
+}
+
+/**
+ * Renders the full post content and comments into the reader panel.
+ * All user data goes through textContent — never innerHTML.
+ * @param {HTMLElement} container
+ * @param {object} post
+ */
+function renderReaderContent(container, post) {
+  // ── Post header ──
+  const postHeader = document.createElement('div');
+  postHeader.className = 'reader-post-header';
+
+  const title = document.createElement('h2');
+  title.className = 'reader-title';
+  title.textContent = post.title; // XSS-safe
+
+  const meta = document.createElement('div');
+  meta.className = 'reader-meta';
+
+  const author = document.createElement('span');
+  author.className = 'reader-author';
+  author.textContent = `✍️ ${post.username || 'Unknown'}`;
+
+  const date = document.createElement('span');
+  date.className = 'reader-date';
+  date.textContent = `🗓 ${API.formatDate(post.created_at)}`;
+
+  if (post.updated_at && post.updated_at !== post.created_at) {
+    const updated = document.createElement('span');
+    updated.className = 'reader-updated';
+    updated.textContent = `(updated ${API.formatDate(post.updated_at)})`;
+    meta.appendChild(updated);
+  }
+
+  meta.appendChild(author);
+  meta.appendChild(date);
+  postHeader.appendChild(title);
+  postHeader.appendChild(meta);
+
+  // ── Divider ──
+  const divider = document.createElement('hr');
+  divider.className = 'reader-divider';
+
+  // ── Post body ──
+  // Render each paragraph separately via textContent (XSS-safe)
+  const body = document.createElement('div');
+  body.className = 'reader-body';
+
+  const paragraphs = post.content.split('\n');
+  paragraphs.forEach((para) => {
+    const p = document.createElement('p');
+    p.textContent = para; // XSS-safe
+    body.appendChild(p);
+  });
+
+  // ── Comments section ──
+  const commentsSection = document.createElement('div');
+  commentsSection.className = 'reader-comments';
+
+  const commentsTitle = document.createElement('h3');
+  commentsTitle.className = 'reader-comments-title';
+  const count = post.comments ? post.comments.length : 0;
+  commentsTitle.textContent = `💬 Comments (${count})`;
+  commentsSection.appendChild(commentsTitle);
+
+  if (count > 0) {
+    post.comments.forEach((comment) => {
+      commentsSection.appendChild(buildCommentEl(comment));
+    });
+  } else {
+    const noComments = document.createElement('p');
+    noComments.className = 'reader-no-comments';
+    noComments.textContent = 'No comments yet. Be the first!';
+    commentsSection.appendChild(noComments);
+  }
+
+  // ── Add comment form (only if logged in) ──
+  if (API.getAccessToken()) {
+    commentsSection.appendChild(buildCommentForm(post.id, commentsSection, commentsTitle));
+  }
+
+  container.appendChild(postHeader);
+  container.appendChild(divider);
+  container.appendChild(body);
+  container.appendChild(commentsSection);
+}
+
+/**
+ * Builds a single comment DOM element (XSS-safe).
+ */
+function buildCommentEl(comment) {
+  const el = document.createElement('div');
+  el.className = 'reader-comment';
+
+  const commentMeta = document.createElement('div');
+  commentMeta.className = 'comment-meta';
+
+  const commentAuthor = document.createElement('span');
+  commentAuthor.className = 'comment-author';
+  commentAuthor.textContent = comment.username || 'Unknown';
+
+  const commentDate = document.createElement('span');
+  commentDate.className = 'comment-date';
+  commentDate.textContent = API.formatDate(comment.created_at);
+
+  commentMeta.appendChild(commentAuthor);
+  commentMeta.appendChild(commentDate);
+
+  const commentBody = document.createElement('p');
+  commentBody.className = 'comment-body';
+  commentBody.textContent = comment.content; // XSS-safe
+
+  el.appendChild(commentMeta);
+  el.appendChild(commentBody);
+  return el;
+}
+
+/**
+ * Builds the add-comment form inside the reader panel.
+ */
+function buildCommentForm(postId, commentsSection, commentsTitle) {
+  const form = document.createElement('form');
+  form.className = 'comment-form';
+  form.id = 'reader-comment-form';
+
+  const label = document.createElement('label');
+  label.className = 'form-label';
+  label.textContent = 'Add a comment';
+  label.setAttribute('for', 'comment-textarea');
+
+  const textarea = document.createElement('textarea');
+  textarea.id = 'comment-textarea';
+  textarea.className = 'form-textarea comment-textarea';
+  textarea.placeholder = 'Write your comment…';
+  textarea.rows = 3;
+  textarea.maxLength = 10000;
+
+  const errorEl = document.createElement('div');
+  errorEl.className = 'form-error';
+  errorEl.id = 'comment-error';
+
+  const submitBtn = document.createElement('button');
+  submitBtn.type = 'submit';
+  submitBtn.className = 'btn btn-primary btn-sm';
+  submitBtn.innerHTML = '<span class="btn-text">Post Comment</span><span class="btn-spinner hidden"></span>';
+
+  form.appendChild(label);
+  form.appendChild(textarea);
+  form.appendChild(errorEl);
+  form.appendChild(submitBtn);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.textContent = '';
+    const text = textarea.value.trim();
+    if (!text) { errorEl.textContent = 'Comment cannot be empty.'; return; }
+
+    setButtonLoading(submitBtn, true);
+
+    const res = await API.addComment(postId, text);
+    setButtonLoading(submitBtn, false);
+
+    if (!res) return;
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorEl.textContent = data.error || 'Failed to post comment.';
+      return;
+    }
+
+    // Add new comment above the form (XSS-safe)
+    const newComment = buildCommentEl({
+      ...data.comment,
+      username: API.getCurrentUser()?.username || 'You',
+    });
+    form.before(newComment);
+    textarea.value = '';
+
+    // Update comment count in title
+    const currentCount = commentsSection.querySelectorAll('.reader-comment').length;
+    commentsTitle.textContent = `💬 Comments (${currentCount})`;
+
+    // Remove "no comments" placeholder if present
+    const placeholder = commentsSection.querySelector('.reader-no-comments');
+    if (placeholder) placeholder.remove();
+  });
+
+  return form;
+}
+
+// ─────────────────────────────────────────────
 // Empty / Error State Renderers
 // ─────────────────────────────────────────────
 
 function renderEmptyState(container, message) {
-  container.innerHTML = ''; // safe – not user data
+  container.innerHTML = '';
   const empty = document.createElement('div');
   empty.className = 'empty-state';
   const icon = document.createElement('div');
